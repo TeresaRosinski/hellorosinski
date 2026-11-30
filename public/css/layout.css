@@ -710,7 +710,7 @@
     align-items: center;
     gap: 0;
     top: 0;
-    margin-bottom: 1.45em; /* room under the words, so the petal (which grows with the poster's
+    margin-bottom: 1.65em; /* room under the words, so the petal (which grows with the poster's
                            height) lands on the bottom of "Teach." instead of covering it */
     font-size: min(var(--size-poster), 100cqi / 3.6); /* "Listen." is about 3.5em wide */
   }
