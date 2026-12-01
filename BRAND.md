@@ -144,6 +144,10 @@ Organic shapes soften the page, but each one has a single job, so soft never tur
 
 **Paper grain** (`--texture-grain` in `tokens.css`) goes on deep color sections only: `plum-deep` and `ink` bands and shapes. The case study's `green-deep` band stays flat to match its homepage card. Layer it over the color with `background-blend-mode: soft-light`. On light grounds it just looks dusty, so leave linen and sand flat.
 
+**Poster words** (How I work only): the three steps echoed as "Listen. Build. Teach." under the cards, in `text-poster` and `linen`, on one line on wide screens and one word per line on phones, never wider than the cards. Behind them blooms a photo-like plum peony (`images/how-i-work/peony.webp`); a second copy of the same picture, cut along the top edge of its front petals, is laid over the words, so the flower seems to wrap around them, crossing only the bottom of the letters so every word still reads. Use the flower's own petal, not a separately made one: a petal generated on its own never matches the flower and looks pasted on. The photo's black background melts into the band with `mix-blend-mode: lighten`, so only the flower shows over the band's soft black and grain; on phones, where the crop cuts through petals, both layers fade out toward the edges. Each period is `plum-bright`, echoing the "Teresa." wordmark, and they pop in like the section periods, one after another (`duration-quick` apart); people who ask for less motion see them in place. Decoration only (`aria-hidden`). What we learned getting here: a two-ink misregistered print (plum and green offset) strained the eyes; words behind the cards read as broken and dragged the links below 4.5:1; and outlined, see-through letters were hard to read over a photo. Keep the letters solid and light, keep text off them, and keep it to this one band.
+
+**The poster peony** is the only photo-like flower on the site, used only here. Teresa generated it with ChatGPT; that's noted in the HTML comment.
+
 **Scroll tint** (homepage): the page ground shifts from linen to `plum-06` around How I work and the first tiles, then to `green-08` at the tool tiles. Only the ground changes, so text contrast never moves. It fades over `duration-enter`; people who ask for less motion see the tones switch at once. Keep it to these three tones: more turns into a light show.
 
 ## Motion
@@ -197,14 +201,14 @@ Things **lift into place and linger.** Motion should feel like a calm, buoyant d
 
 A set of flat, cut-paper flowers, each drawn in brand tokens only. They're marks, not decoration: each one belongs to a single place, so it comes to mean that place.
 
-- **The plum peony is Teresa's personal mark.** It appears on the homepage hero and nowhere else.
+- **The plum peony is Teresa's personal mark.** It appears in two places: drawn, in the homepage hero, and as a photo-like peony behind the How I work poster words. Both are about Teresa, so it still means one thing. Nowhere else.
 - **Each standalone tool gets its own green flower,** since tools are green-led. One flower per tool, placed once: in the header, as the tool's icon right before the tool's name. Never inside the working area.
 - **A tool's flower may appear twice:** in the tool's header, and at the top of that tool's case study band on the portfolio. Both places are the same project, so the flower still means one thing.
 - **The plum flowers are kept for portfolio sections** (for example, an About section or a future course).
 
 | Flower | Colors | Belongs to |
 |---|---|---|
-| Plum peony | `plum` | Teresa: homepage hero |
+| Plum peony | `plum` | Teresa: homepage hero (drawn), and the How I work poster (photo-like) |
 | Deep green chrysanthemum | `green-deep` (`green-bright` on the case study band) | Product Finder Planner and its case study. Many petals branching from one center, like answers branching into results |
 | Green poppy | `green`, `plum-deep` | Unassigned (suggested: Make it your agent) |
 | Green ruffled peony | `green`, `green-soft` | Unassigned (suggested: the emotional-regulation practice tool) |

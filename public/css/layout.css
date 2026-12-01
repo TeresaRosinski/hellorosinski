@@ -596,6 +596,126 @@
   margin-inline: auto;
 }
 
+/* Poster words (BRAND.md, Texture): "Listen. Build. Teach." under the steps, huge, in linen, across a
+   plum peony. The words sit on one line on wide screens and stack on phones. Each period is bright
+   plum, echoing the "Teresa." wordmark, and pops in like the section periods.
+   The peony's black background melts into the band: "lighten" keeps whichever is lighter, the band
+   or the photo, so the photo's black gives way to the band's soft black and grain, and only the
+   flower shows. Decoration only: the whole poster is hidden from screen readers. */
+.how-i-work-poster {
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-width: calc(var(--content-max) * 1.3); /* the peony spreads a little past the cards */
+  aspect-ratio: 3 / 1; /* the peony's own shape */
+  margin: var(--space-12) auto calc(-1 * var(--space-8));
+  container-type: inline-size; /* lets the words size to the poster's width (cqi) */
+  overflow: hidden; /* on phones the peony and petal are cropped to the poster */
+  pointer-events: none;
+  user-select: none;
+}
+
+.how-i-work-poster > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: lighten;
+}
+
+/* The front petal: a second copy of the peony, cut along the top edge of its front petals and laid
+   over the words, so the flower seems to wrap around them. It's the same picture, so the petal
+   matches the flower exactly. Its frame matches the peony's (3:1, as tall as the poster, centered),
+   and it has its own soft-black ground, so it blends with "lighten" exactly like the peony below
+   instead of with the words. The outline was traced on the 2000 x 667 picture; only its top edge
+   shows, where it crosses the letters. */
+.how-i-work-front {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2; /* above the words */
+  height: 100%;
+  aspect-ratio: 3 / 1;
+  isolation: isolate;
+  background: var(--texture-grain), var(--ink);
+  background-blend-mode: soft-light, normal;
+  transform: translateX(-50%);
+  clip-path: polygon(
+    27% 100%, 27.4% 62.97%, 27.8% 58.77%, 28.15% 57.12%,
+    28.6% 58.77%, 29% 63.12%, 29.95% 65.82%, 31.4% 68.67%,
+    33% 71.81%, 34.5% 74.21%, 36.75% 69.42%, 38.35% 67.47%,
+    39.95% 65.52%, 41.55% 63.42%, 43.65% 61.47%, 45% 60.72%,
+    46.6% 58.92%, 48.2% 57.72%, 49.95% 57.27%, 51.4% 58.62%,
+    53% 61.02%, 54.6% 63.42%, 55.95% 65.52%, 57% 66.27%,
+    58.35% 66.72%, 59.95% 66.87%, 61.75% 65.22%, 63.65% 63.42%,
+    65% 62.67%, 67.65% 61.92%, 69.55% 62.22%, 70.85% 63.87%,
+    71.65% 66.27%, 71.65% 68.67%, 71.4% 71.81%, 69.8% 75.86%,
+    67.65% 79.91%, 67.5% 100%
+  );
+}
+
+.how-i-work-front img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: lighten;
+}
+
+.how-i-work-words {
+  position: relative; /* above the peony */
+  z-index: 1;
+  top: calc(12% - 0.36em); /* sets the letters' baseline about two-thirds down the poster, where the
+                              petal crosses just the bottom of the letters at every width */
+  display: flex;
+  justify-content: center;
+  gap: 0.22em;
+  margin: 0;
+  font: var(--text-poster);
+  max-width: var(--content-max); /* the words stay within the cards' width */
+  font-size: min(var(--size-poster), 100cqi / 10.6); /* the whole line is about 10.5em wide */
+  color: var(--linen);
+  white-space: nowrap;
+}
+
+.how-i-work-period {
+  display: inline-block;
+  font-style: normal;
+  color: var(--plum-bright);
+}
+
+/* Phones: one word per line, sized so the widest, "Listen.", fits between the cards' edges. The
+   peony fills the taller poster, cropped to its center. */
+@media (max-width: 48rem) {
+  .how-i-work-poster {
+    aspect-ratio: auto;
+    padding-block: var(--space-8);
+  }
+
+  /* The crop cuts through petals at the sides, so fade the photo out toward its edges. */
+  .how-i-work-poster > img {
+    -webkit-mask-image: radial-gradient(farthest-side, #000 72%, transparent);
+    mask-image: radial-gradient(farthest-side, #000 72%, transparent);
+  }
+
+  /* The same fade for the front petal, sized to the poster rather than to its wider frame. */
+  .how-i-work-front {
+    -webkit-mask-image: radial-gradient(50cqi 50% at 50% 50%, #000 72%, transparent);
+    mask-image: radial-gradient(50cqi 50% at 50% 50%, #000 72%, transparent);
+  }
+
+  .how-i-work-words {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    top: 0;
+    margin-bottom: 1.65em; /* room under the words, so the petal (which grows with the poster's
+                           height) lands on the bottom of "Teach." instead of covering it */
+    font-size: min(var(--size-poster), 100cqi / 3.6); /* "Listen." is about 3.5em wide */
+  }
+}
+
 /* "How I work." sits on the left, lined up with the first step; "What I do." answers it on the right.
    On the deep band the heading is white and its period bright plum. */
 .how-i-work .section-title {
@@ -638,12 +758,35 @@
   animation: hero-seed var(--duration-linger) var(--ease-settle) var(--bloom-delay, 0ms) backwards;
 }
 
+/* The How I work poster's periods pop in the same way, one after another, across the poster. */
+.how-i-work-period {
+  transform-origin: 50% 85%;
+}
+
+.is-waiting .how-i-work-period {
+  opacity: 0;
+}
+
+.is-blooming .how-i-work-period {
+  animation: hero-seed var(--duration-linger) var(--ease-settle) var(--bloom-delay, 0ms) backwards;
+}
+
+.is-blooming .how-i-work-words > :nth-child(2) .how-i-work-period {
+  animation-delay: calc(var(--bloom-delay, 0ms) + var(--duration-quick));
+}
+
+.is-blooming .how-i-work-words > :nth-child(3) .how-i-work-period {
+  animation-delay: calc(var(--bloom-delay, 0ms) + 2 * var(--duration-quick));
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .is-waiting .section-period {
+  .is-waiting .section-period,
+  .is-waiting .how-i-work-period {
     opacity: 1;
   }
 
-  .is-blooming .section-period {
+  .is-blooming .section-period,
+  .is-blooming .how-i-work-period {
     animation: none;
   }
 }
