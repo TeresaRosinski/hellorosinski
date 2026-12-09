@@ -372,17 +372,26 @@ summary:focus-visible{outline:var(--focus-ring) solid var(--green);outline-offse
     step = i; render(); focusTitle();
   }
 
+  // Some browsers and embedded views block the Clipboard API. Fall back to copying
+  // the selected prompt text the older way, and only ask for Ctrl+C if both fail.
+  function copyBySelection() {
+    $('#previewWrap').open = true;
+    const p = $('#promptPreview');
+    p.focus(); p.select(); p.setSelectionRange(0, p.value.length);
+    try { return document.execCommand('copy'); } catch { return false; }
+  }
+
   async function copyPrompt() {
     const status = $('#status'), btn = $('#copy');
-    try {
-      await navigator.clipboard.writeText(buildPrompt());
+    let copied = false;
+    try { await navigator.clipboard.writeText(buildPrompt()); copied = true; }
+    catch { copied = copyBySelection(); }
+    if (copied) {
       status.textContent = 'Copied! Now paste it into Copilot Chat.';
-      btn.textContent = 'Copied ✓';
+      btn.textContent = 'Copied \u2713';
       setTimeout(() => { btn.textContent = 'Copy again'; }, 2500);
-    } catch {
-      $('#previewWrap').open = true;
-      const p = $('#promptPreview'); p.focus(); p.select();
-      status.textContent = 'Copy was blocked. The prompt is selected below. Press Ctrl+C (or ⌘+C).';
+    } else {
+      status.textContent = 'Your browser blocked copying. The prompt is selected below: press Ctrl+C (or \u2318+C).';
     }
   }
 
