@@ -39,18 +39,19 @@ h1 em{font-style:normal;color:var(--green)}
 .part:last-child{border-bottom:0;padding-bottom:0}
 .label{font:var(--text-label);text-transform:uppercase;color:var(--green);margin:0}
 .part h2{font:var(--text-tile-half);margin:var(--space-2) 0 var(--space-2)}
-.part h2 label{cursor:pointer}
 .hint{font:var(--text-caption);color:var(--ink-soft);margin:0 0 var(--space-3)}
 
-textarea{width:100%;font:var(--text-control);color:var(--ink);background:var(--surface);border:var(--border-hairline) solid var(--ink-soft);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);min-height:var(--space-16);resize:vertical}
+textarea{width:100%;display:block;font:var(--text-control);color:var(--ink);background:var(--surface);border:var(--border-hairline) solid var(--ink-soft);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);min-height:var(--space-16);resize:vertical}
 textarea:focus{outline:var(--focus-ring) solid var(--green-soft);outline-offset:0;border-color:var(--green)}
 ::placeholder{color:var(--ink-soft)}
 
-.ideas{font:var(--text-caption);color:var(--ink-soft);margin:var(--space-3) 0 var(--space-2)}
+.ideas{font:var(--text-caption);color:var(--ink-soft);margin:0 0 var(--space-2)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .chip{border:var(--border-hairline) solid var(--ink-soft);background:var(--surface);font:var(--text-caption);padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);transition:background .15s,border-color .15s}
-.chip:hover{border-color:var(--green);background:var(--green-soft)}
-.chip::before{content:"+ ";color:var(--green);font-weight:600}
+.chip:hover{border-color:var(--green)}
+.chip[aria-pressed=true]{background:var(--green-soft);border-color:var(--green);color:var(--green-deep);font-weight:500}
+.chip[aria-pressed=true]::before{content:"\2713  ";font:var(--text-label)}
+.field-label{display:block;font:var(--text-caption);font-weight:600;margin:var(--space-4) 0 var(--space-2);color:var(--ink-soft)}
 
 .output h2{font:var(--text-tile-half);margin:var(--space-2) 0 var(--space-4)}
 #prompt{min-height:calc(var(--space-24) * 2.5);background:var(--surface-mist);font:var(--text-caption)}
@@ -95,7 +96,7 @@ textarea:focus{outline:var(--focus-ring) solid var(--green-soft);outline-offset:
 <main>
   <div class="intro">
     <h1>Brief the AI like a <em>creative director.</em></h1>
-    <p class="lede">Fill in the four parts, or tap an idea to start. Your prompt builds as you go. Copy it into an AI tool, then run the code in CodePen.</p>
+    <p class="lede">For each part, pick one or more ideas, or add your own. Your prompt builds as you go. Copy it into an AI tool, then run the code in CodePen.</p>
   </div>
 
   <div class="layout">
@@ -132,45 +133,44 @@ textarea:focus{outline:var(--focus-ring) solid var(--green-soft);outline-offset:
 <script>
 (() => {
   // The four parts of the Creative Director Framework, from the session's slides.
-  // "replace" ideas swap the field's text; "add" ideas are appended to a list.
+  // Every idea is a toggle: people can pick more than one, and add their own words.
   const PARTS = [
     { key: 'role', name: 'Role', title: 'Who should the AI be?', hint: 'Give the AI a role with the skills the job needs.',
-      mode: 'replace',
-      start: 'an innovative and creative front-end web developer who excels in JavaScript, GSAP, HTML, and CSS. You specialize in transforming animation ideas into smooth, engaging web interactions',
-      ideas: ['an innovative and creative front-end web developer who excels in JavaScript, GSAP, HTML, and CSS. You specialize in transforming animation ideas into smooth, engaging web interactions',
+      ideas: ['an innovative and creative front-end web developer who excels in JavaScript, GSAP, HTML, and CSS, and specializes in transforming animation ideas into smooth, engaging web interactions',
               'a motion designer who codes playful web animations',
               'a creative technologist who builds interactive ad prototypes'] },
     { key: 'task', name: 'Task', title: 'What should it build?', hint: 'Describe what happens on screen, and what the person does.',
-      mode: 'replace', start: '',
       ideas: ['an animation where a dog icon spins and sparkles when hovered',
               'a hover-to-collect ad element',
               'a tap-to-jump ad element',
               'a combo counter that counts each tap in a row'] },
     { key: 'tone', name: 'Tone', title: 'How should it feel?', hint: 'The mood of the animation.',
-      mode: 'add', start: '',
       ideas: ['playful', 'over-the-top', 'calm and elegant', 'bold and energetic', 'bouncy', 'smooth'] },
     { key: 'tools', name: 'Tools', title: 'What should it use?', hint: 'The languages and libraries to build it with.',
-      mode: 'add', start: 'HTML, CSS, JavaScript, and the GreenSock Animation Library (GSAP)',
       ideas: ['HTML', 'CSS', 'JavaScript', 'the GreenSock Animation Library (GSAP)', 'sound effects'] }
   ];
+  const picks = {};
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   $('#parts').innerHTML = PARTS.map((p, i) => `
-    <div class="part">
-      <p class="label">Part ${i + 1} of 4 · ${p.name}</p>
-      <h2><label for="f-${p.key}">${p.title}</label></h2>
-      <p class="hint" id="h-${p.key}">${p.hint}</p>
-      <textarea id="f-${p.key}" maxlength="1000" aria-describedby="h-${p.key}" placeholder="In your own words…"></textarea>
-      <p class="ideas" id="i-${p.key}">${p.mode === 'add' ? 'Ideas (tap to add):' : 'Ideas (tap to use):'}</p>
+    <div class="part" role="group" aria-labelledby="t-${p.key}">
+      <p class="label">Part ${i + 1} of 4 \u00b7 ${p.name}</p>
+      <h2 id="t-${p.key}">${p.title}</h2>
+      <p class="hint">${p.hint}</p>
+      <p class="ideas" id="i-${p.key}">Pick one or more:</p>
       <div class="chips" role="group" aria-labelledby="i-${p.key}">
-        ${p.ideas.map(o => `<button type="button" class="chip" data-part="${p.key}" data-idea="${esc(o)}">${esc(o)}</button>`).join('')}
+        ${p.ideas.map(o => `<button type="button" class="chip" aria-pressed="false" data-part="${p.key}" data-idea="${esc(o)}">${esc(o)}</button>`).join('')}
       </div>
+      <label class="field-label" for="f-${p.key}">Add your own (optional)</label>
+      <textarea id="f-${p.key}" maxlength="1000" placeholder="In your own words\u2026"></textarea>
     </div>`).join('');
 
   const field = k => $(`#f-${k}`);
-  const val = k => field(k).value.trim().replace(/[.\s]+$/, '');
+  // "a", "a and b", "a, b, and c"
+  const listOf = items => items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`;
+  const val = k => listOf([...picks[k], field(k).value.trim().replace(/[.\s]+$/, '')].filter(Boolean));
 
   function buildPrompt() {
     const role = val('role'), task = val('task'), tone = val('tone'), tools = val('tools');
@@ -179,24 +179,21 @@ textarea:focus{outline:var(--focus-ring) solid var(--green-soft);outline-offset:
     lines.push(task ? `Your task: create ${task}.` : 'Your task: [describe what to build].');
     if (tone) lines.push(`The tone of the animation should be ${tone}.`);
     if (tools) lines.push(`Use ${tools}.`);
-    lines.push('', 'Keep it simple so we can get a first version working. Give me the HTML, CSS, and JavaScript separately so I can paste each into CodePen. Then I’ll give you feedback to improve it.');
+    lines.push('', 'Keep it simple so we can get a first version working. Give me the HTML, CSS, and JavaScript separately so I can paste each into CodePen. Then I\u2019ll give you feedback to improve it.');
     return lines.join('\n');
   }
   const update = () => { $('#prompt').value = buildPrompt(); $('#status').textContent = ''; };
 
   function reset() {
-    PARTS.forEach(p => field(p.key).value = p.start);
+    PARTS.forEach(p => { picks[p.key] = []; field(p.key).value = ''; });
+    document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
     update();
   }
 
   document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
-    const p = PARTS.find(x => x.key === b.dataset.part), f = field(p.key), idea = b.dataset.idea;
-    if (p.mode === 'replace') f.value = idea;
-    else {
-      const items = f.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (!items.some(s => s.toLowerCase() === idea.toLowerCase())) items.push(idea);
-      f.value = items.join(', ');
-    }
+    const list = picks[b.dataset.part], idea = b.dataset.idea, i = list.indexOf(idea);
+    if (i > -1) list.splice(i, 1); else list.push(idea);
+    b.setAttribute('aria-pressed', i === -1);
     update();
   }));
   PARTS.forEach(p => field(p.key).addEventListener('input', update));
@@ -221,7 +218,7 @@ textarea:focus{outline:var(--focus-ring) solid var(--green-soft);outline-offset:
       status.textContent = 'Your browser blocked copying. The prompt is selected: press Ctrl+C (or \u2318+C).';
     }
   });
-  $('#reset').addEventListener('click', () => { reset(); field('role').focus(); });
+  $('#reset').addEventListener('click', () => { reset(); document.querySelector('.chip').focus(); });
 
   reset();
 })();
