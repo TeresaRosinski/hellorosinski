@@ -96,7 +96,7 @@ textarea:focus{outline:var(--focus-ring) solid var(--green-soft);outline-offset:
 <main>
   <div class="intro">
     <h1>Brief the AI like a <em>creative director.</em></h1>
-    <p class="lede">For each part, pick one or more ideas, or add your own. Your prompt builds as you go. Copy it into an AI tool, then run the code in CodePen.</p>
+    <p class="lede">For each part, pick one or more ideas, or add your own. Your prompt builds as you go. Copy it into an AI tool, and if the tool can’t run the code, use CodePen.</p>
   </div>
 
   <div class="layout">
@@ -179,7 +179,7 @@ textarea:focus{outline:var(--focus-ring) solid var(--green-soft);outline-offset:
     lines.push(task ? `Your task: create ${task}.` : 'Your task: [describe what to build].');
     if (tone) lines.push(`The tone of the animation should be ${tone}.`);
     if (tools) lines.push(`Use ${tools}.`);
-    lines.push('', 'Keep it simple so we can get a first version working. Give me the HTML, CSS, and JavaScript separately so I can paste each into CodePen. Then I\u2019ll give you feedback to improve it.');
+    lines.push('', 'Keep it simple so we can get a first version working. If you can run code, run it so I can see the animation. If you can\u2019t, give me the HTML, CSS, and JavaScript separately so I can paste each into CodePen. Then I\u2019ll give you feedback to improve it.');
     return lines.join('\n');
   }
   const update = () => { $('#prompt').value = buildPrompt(); $('#status').textContent = ''; };
